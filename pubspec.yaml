@@ -16,7 +16,7 @@ dependencies:
   shelf_router: ^1.1.4
 
   # Device Discovery (UDP broadcast — works on all platforms)
-  udp: ^4.1.0
+  udp: ^5.0.3
 
   # Network info
   network_info_plus: ^6.0.1
