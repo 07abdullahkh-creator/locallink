@@ -1,0 +1,64 @@
+# LocalLink — Windows CMake configuration
+cmake_minimum_required(VERSION 3.14)
+project(locallink LANGUAGES CXX)
+
+set(BINARY_NAME "locallink")
+set(APPLICATION_ID "com.locallink.app")
+
+cmake_policy(VERSION 3.14...3.25)
+
+set(CMAKE_INSTALL_PREFIX "${CMAKE_BINARY_DIR}/run" CACHE PATH "..." FORCE)
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  set(NOT_CONFIGURED_WARNING "...")
+  message(WARNING ${NOT_CONFIGURED_WARNING})
+endif()
+
+set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
+
+add_subdirectory(${FLUTTER_MANAGED_DIR})
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_subdirectory("runner")
+
+# Standard build config
+set_target_properties(${BINARY_NAME} PROPERTIES
+  PDB_NAME "${BINARY_NAME}"
+  PDB_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}"
+)
+
+set(BUILD_BUNDLE_DIR "$<TARGET_FILE_DIR:${BINARY_NAME}>")
+
+set(INSTALL_BUNDLE_DATA_DIR "${CMAKE_INSTALL_PREFIX}/data")
+set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}")
+
+install(CODE "
+  file(REMOVE_RECURSE \"${INSTALL_BUNDLE_DATA_DIR}\")
+" COMPONENT Runtime)
+
+install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
+  COMPONENT Runtime)
+
+install(
+  FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
+  COMPONENT Runtime
+)
+
+install(
+  FILES "${FLUTTER_LIBRARY}" DESTINATION "${CMAKE_INSTALL_PREFIX}"
+  COMPONENT Runtime
+)
+
+foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})
+  install(FILES "${bundled_library}"
+    DESTINATION "${CMAKE_INSTALL_PREFIX}"
+    COMPONENT Runtime
+  )
+endforeach(bundled_library)
+
+install(
+  DIRECTORY "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
+  COMPONENT Runtime
+)
